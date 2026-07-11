@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI 숙제 제출물 판별 시스템</title>
+
+    <link rel="stylesheet" href="style.css">
+
+   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 AI 숙제 제출물 판별 시스템</h1>
+
+<p>
+숙제 사진을 업로드하면 AI가 자동으로 분석합니다.
+</p>
+
+<input type="file" id="imageUpload" accept="image/*">
+
+<br><br>
+
+<img id="preview">
+
+<br><br>
+
+<button id="predictBtn">
+AI 분석
+</button>
+
+<h2 id="result"></h2>
+
+<div id="label-container"></div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>
