@@ -43,14 +43,14 @@ prediction.sort((a,b)=>b.probability-a.probability);
 
 const best = prediction[0];
 
-if(best.className.includes("숙제") || best.className.includes("Homework")){
+if(best.className === "숙제" && best.probability >= 0.7){
 
-document.getElementById("result").innerHTML="✅ 숙제입니다.";
+    result.innerHTML="✅ 숙제입니다.";
 
 }
 else{
 
-document.getElementById("result").innerHTML="❌ 숙제가 아닙니다.";
+    result.innerHTML="❌ 숙제가 아닙니다.";
 
 }
 
