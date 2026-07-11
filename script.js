@@ -1,77 +1,184 @@
-const URL = "./my_model/";
+const MODEL_URL = "./my_model/";
 
 let model;
 
-const preview = document.getElementById("preview");
+// --------------------
+// 모델 불러오기
+// --------------------
+async function loadModel() {
+    model = await tmImage.load(
+    MODEL_URL + "model.json",
+    MODEL_URL + "metadata.json"
+    
+    );
+}
 
-const labelContainer = document.getElementById("label-container");
+loadModel();
 
-document.getElementById("imageUpload").addEventListener("change",(e)=>{
+// --------------------
+// 파일 선택 개수 표시
+// --------------------
+const imageUpload = document.getElementById("imageUpload");
 
-preview.src = window.URL.createObjectURL(e.target.files[0]);
+imageUpload.addEventListener("change", () => {
 
-preview.style.display="block";
+    document.getElementById("fileCount").innerHTML =
+        `선택된 사진 : ${imageUpload.files.length}장`;
 
 });
 
-async function init(){
+// --------------------
+// 분석 버튼
+// --------------------
+document
+.getElementById("predictBtn")
+.addEventListener("click", predictAll);
 
-model = await tmImage.load(
-URL+"model.json",
-URL+"metadata.json"
-);
 
-}
+// --------------------
+// 전체 분석
+// --------------------
+async function predictAll(){
 
-init();
+    const files = imageUpload.files;
 
-document.getElementById("predictBtn").addEventListener("click",predict);
+    if(files.length==0){
 
-async function predict(){
+        alert("사진을 선택해주세요.");
 
-if(!preview.src){
+        return;
 
-alert("사진을 먼저 선택하세요.");
+    }
 
-return;
+    document.getElementById("loading").style.display="block";
 
-}
+    document.getElementById("homeworkList").innerHTML="";
+    document.getElementById("notHomeworkList").innerHTML="";
 
-const prediction = await model.predict(preview);
+    let homeworkCount=0;
+    let notHomeworkCount=0;
 
-prediction.sort((a,b)=>b.probability-a.probability);
+    document.getElementById("totalCount").innerHTML=files.length;
 
-const best = prediction[0];
+    for(let i=0;i<files.length;i++){
 
-if(best.className === "숙제" && best.probability >= 0.7){
+        const img=document.createElement("img");
 
-    result.innerHTML="✅ 숙제입니다.";
+        img.src=URL.createObjectURL(files[i]);
 
-}
-else{
+        await new Promise(resolve=>{
 
-    result.innerHTML="❌ 숙제가 아닙니다.";
+            img.onload=resolve;
 
-}
+        });
 
-labelContainer.innerHTML="";
+        const prediction=await model.predict(img);
 
-prediction.forEach(p=>{
+        let best=prediction[0];
 
-const div=document.createElement("div");
+        for(let p of prediction){
 
-div.className="progress";
+            if(p.probability>best.probability){
 
-div.innerHTML=`
-<b>${p.className}</b><br>
-<div style="background:#ddd;border-radius:8px;">
-<div class="bar" style="width:${(p.probability*100).toFixed(1)}%"></div>
-</div>
-${(p.probability*100).toFixed(1)}%
-`;
+                best=p;
 
-labelContainer.appendChild(div);
+            }
 
-});
+        }
+
+        const percent=(best.probability*100).toFixed(1);
+
+        const card=document.createElement("div");
+
+        card.className="result-card";
+
+        const preview=URL.createObjectURL(files[i]);
+
+        let bar=`
+        <div class="progress">
+            <div class="progress-bar"
+                 style="width:${percent}%">
+                 ${percent}%
+            </div>
+        </div>`;
+
+        // --------------------
+        // 숙제
+        // --------------------
+        if(best.className==="숙제"){
+
+            homeworkCount++;
+
+            card.innerHTML=`
+
+            <img src="${preview}">
+
+            <h3>${files[i].name}</h3>
+
+            <p class="success">
+
+            ✅ 숙제
+
+            </p>
+
+            ${bar}
+
+            `;
+
+            document
+            .getElementById("homeworkList")
+            .appendChild(card);
+
+        }
+
+        // --------------------
+        // 숙제가 아님
+        // --------------------
+        else{
+
+            notHomeworkCount++;
+
+            card.innerHTML=`
+
+            <img src="${preview}">
+
+            <h3>${files[i].name}</h3>
+
+            <p class="fail">
+
+            ❌ 숙제가 아님
+
+            </p>
+
+            ${bar}
+
+            `;
+
+            document
+            .getElementById("notHomeworkList")
+            .appendChild(card);
+
+        }
+
+        // --------------------
+        // 진행률
+        // --------------------
+        let progress=((i+1)/files.length)*100;
+
+        document
+        .getElementById("progressBar")
+        .value=progress;
+
+        document
+        .getElementById("progressText")
+        .innerHTML=`${i+1} / ${files.length}`;
+
+    }
+
+    document.getElementById("homeworkCount").innerHTML=homeworkCount;
+
+    document.getElementById("notHomeworkCount").innerHTML=notHomeworkCount;
+
+    document.getElementById("loading").style.display="none";
 
 }

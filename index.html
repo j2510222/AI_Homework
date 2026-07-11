@@ -3,44 +3,113 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>AI 숙제 제출물 판별 시스템</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI 숙제 제출물 자동 판별 시스템</title>
 
     <link rel="stylesheet" href="style.css">
 
-   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
 </head>
 
 <body>
 
 <div class="container">
 
-<h1>📚 AI 숙제 제출물 판별 시스템</h1>
+    <h1>📚 AI 숙제 제출물 자동 판별 시스템</h1>
 
-<p>
-숙제 사진을 업로드하면 AI가 자동으로 분석합니다.
-</p>
+    <p class="sub">
+        여러 장의 제출물을 업로드하면 AI가 자동으로 숙제 여부를 판별합니다.
+    </p>
 
-<input type="file" id="imageUpload" accept="image/*">
+    <div class="upload-box">
 
-<br><br>
+        <input
+            type="file"
+            id="imageUpload"
+            multiple
+            accept="image/*"
+        >
 
-<img id="preview">
+        <p id="fileCount">
+            선택된 사진 : 0장
+        </p>
 
-<br><br>
+    </div>
 
-<button id="predictBtn">
-AI 분석
-</button>
+    <button id="predictBtn">
+        🤖 AI 자동 분석
+    </button>
 
-<h2 id="result"></h2>
+    <div id="loading" style="display:none;">
 
-<div id="label-container"></div>
+        <h3>AI 분석 중...</h3>
+
+        <progress
+            id="progressBar"
+            value="0"
+            max="100">
+        </progress>
+
+        <p id="progressText">
+            0 / 0
+        </p>
+
+    </div>
+
+    <hr>
+
+    <div class="summary">
+
+        <div class="card summaryCard">
+            <h3>총 제출물</h3>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="card summaryCard homeworkCard">
+            <h3>📚 숙제</h3>
+            <h2 id="homeworkCount">0</h2>
+        </div>
+
+        <div class="card summaryCard notCard">
+            <h3>❌ 숙제가 아님</h3>
+            <h2 id="notHomeworkCount">0</h2>
+        </div>
+
+    </div>
+
+    <div class="result-area">
+
+        <div class="result-column">
+
+            <h2>
+                📚 숙제로 판별된 제출물
+            </h2>
+
+            <div id="homeworkList">
+
+            </div>
+
+        </div>
+
+        <div class="result-column">
+
+            <h2>
+                ❌ 숙제가 아닌 제출물
+            </h2>
+
+            <div id="notHomeworkList">
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
 <script src="script.js"></script>
 
 </body>
-
 </html>
